@@ -7,7 +7,14 @@ content.addEventListener("click",()=>{
     if(notif_open){
         notifications_container.style.height = "0px";
         notifications_container.style.padding = "0px";
+        notifications_container.style.border = "0px";
         notif_open = false;
+    }
+    if(update_open){
+        updates_container.style.height = "0px";
+        updates_container.style.padding = "0px";
+        updates_container.style.border = "0px";
+        update_open = false;
     }
     // if(clear_watched_open){
     //     confirm_clear.style.border =  "0px solid var(--accentcol)";
@@ -23,6 +30,12 @@ notifications.addEventListener("click",()=>{
         //notifications_container.style.display = "block";
         notifications_container.style.height = "280px";
         notifications_container.style.padding = "5px";
+        notifications_container.style.border = "2px solid var(--accentcol)";
+        update_open = false;
+
+        updates_container.style.height = "0px";
+        updates_container.style.padding = "0px";
+        updates_container.style.border = "0px";
         notif_open = true;
         notif_num.style.display = "none";
         if(bookmarkes){
@@ -34,6 +47,7 @@ notifications.addEventListener("click",()=>{
         //notifications_container.style.display = "none";
         notifications_container.style.height = "0px";
         notifications_container.style.padding = "0px";
+        notifications_container.style.border = "0px";
         notif_open = false;
     }
     
@@ -164,6 +178,19 @@ function LoadMore(res){
                 LoadPage(path,tmdb_id);
         });
     });
+    document.querySelectorAll(".del_notif").forEach((item,index)=>{
+        item.addEventListener("click",()=>{
+            item.parentElement.style.display = "none";
+            for (let i = 0; i < bookmarkes.new_episodes?.length; i++) {
+                if(bookmarkes.new_episodes[i].id == item.dataset.id && bookmarkes.new_episodes[i].last_ep_update == item.dataset.ep){
+                    
+                    bookmarkes.new_episodes.splice(i,1);
+                    break;
+                }
+            }
+            window.electronAPI.AddNewEpisodes(bookmarkes);
+        });
+    });
 }
 
 async function GetLatestEpisodes(){ 
@@ -181,7 +208,7 @@ async function GetLatestEpisodes(){
     
     await GetTvShows();
     res = bookmarkes.new_episodes;
-    console.log(bookmarkes.new_episodes);
+    //console.log(bookmarkes.new_episodes);
     res?.sort((a,b)=>{ return new Date(b.last_update) - new Date(a.last_update) });
     
     for (let i = 0; i < notif_display; i++) {

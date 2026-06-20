@@ -10,7 +10,8 @@ let ep = 1;
 let season = 1;
 let titleName = "";
 let posterPath = "";
-let selectedServer = "videasy";
+let selectedServer = "VidEasy";
+let favoriteServer = "VidEasy";
 let history = ["homepage"];
 let currenth = 0;
 let data;
@@ -70,7 +71,7 @@ search.addEventListener("keypress", function(event) {
   });
 
 document.querySelectorAll(".menu-item").forEach((item,index)=>{
-  if(index == 0 || index == 5)
+  if(index == 0 || index == 5 || index == 6)
     return;
   item.addEventListener("click",function(){
     const path = item.getAttribute("value");
@@ -121,6 +122,9 @@ function LoadPage($path,emburl,fromh = false){
           frame.style.display = "block";
           OnWatch(tmdb_id,ismovie,titleName,season,ep,posterPath);
           SelectedServer(tmdb_id,selectedServer,season,ep);
+          if(!document.getElementsByClassName("eplink")[ep-1].innerHTML.includes("<span")){
+            document.getElementsByClassName("eplink")[ep-1].insertAdjacentHTML("afterbegin",`<span class='ep-check material-symbols-outlined'>check</span>`);
+          }
         });
         // ep = 1;
         // season = 1;

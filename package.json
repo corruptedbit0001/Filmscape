@@ -1,24 +1,67 @@
 {
   "type": "module",
-  "name": "homemovies",
-  "productName": "HomeMovies",
-  "version": "1.1.0",
+  "name": "filmscape",
+  "productName": "FilmScape",
+  "version": "1.2.0",
   "description": "app to watch web movies",
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist": "electron-builder --linux --win"
   },
-  "author": "alex",
+  "repository": "https://github.com/corruptedbit0001/Filmscape",
+  "publish":{
+    "provider": "github",
+    "releaseType": "release"
+  },
+  "build": {
+    "appId": "com.alex.filmscape",
+    "productName": "FilmScape",
+    "win": {
+      "target": [{
+        "target": "nsis",
+        "arch":[
+        "x64",
+        "ia32"
+        ]
+      }],
+      
+      "icon": "rendered/images/Logo.ico"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "pacman"
+      ],
+      "desktop":{
+        "entry":{
+          "Name": "FilmScape",
+          "Categories": "Video",
+          "StartupWMClass": "filmscape",
+          "Terminal": false,
+          "Type": "Application"
+        }
+      },
+      "icon": "rendered/images/HomeMoviesLogo.png",
+      "category": "AudioVideo"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  },
+  "author": "alex <corruptedbit0001@gmail.com>",
   "license": "MIT",
   "dependencies": {
     "@cliqz/adblocker-electron": "^1.34.0",
     "@ghostery/adblocker-electron": "^2.11.3",
     "cross-fetch": "^4.1.0",
     "electron-fetch": "^1.9.1",
+    "electron-updater": "^6.8.9",
     "toastify-js": "^1.12.0"
   },
   "devDependencies": {
     "electron": "^38.2.2",
+    "electron-builder": "^26.8.1",
     "electron-packager": "^17.1.2"
   }
 }

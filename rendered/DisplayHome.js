@@ -1,5 +1,34 @@
 let loadedColors = false;
+let loadedServer = false;
 
+window.electronAPI.ShowUpdateMessage((value) => {
+  if(value == undefined){
+    updateInfo.innerText = "Error ocured";
+    return;
+  }
+  updateInfo.innerText = value;
+  if(value == "Update is available!"){
+    downloadupdate.style.display = "block";
+    update_notif.style.display = "block";
+  }else if(value == "Update downloaded, close the application to update!"){
+    updateprogresscontainer.style.display = "none";
+    restartupdate.style.display = "block";
+  }
+});
+window.electronAPI.ShowUpdateProgress((value) => {
+  downloadupdate.style.display = "none";
+  updateprogresscontainer.style.display = "block";
+  updateprogress.style.width = value.percent+"%";
+  trensferspeed.innerText = value.bytesPerSecond + "kb/s";
+  percent.innerText = value.percent.toFixed(2)+"%";
+  totalsize.innerText = value.total + "kb";
+});
+restartupdate.addEventListener('click',()=>{
+  window.electronAPI.RestartApp();
+})
+downloadupdate.addEventListener('click',()=>{
+  window.electronAPI.StartUpdateDownload();
+});
 function ShowTooltip(item){
   item.addEventListener('mouseover', (event) => {
   const rect = item.parentNode.getBoundingClientRect();
@@ -82,6 +111,122 @@ function AddOnClickBookmarkEvent(bookclass,tv){
   
 });
 }
+let timeoutId = "";
+let startX = 0, startY = 0, currentX = 0, currentY = 0, atindex = 0;
+function AddFeaturedClickEvent(){
+  featured.addEventListener("mousedown",(e)=>{
+    featured.style.cursor = "grabbing";
+    startX = e.clientX;
+    startY = e.clientY;
+    swipper.style.transitionDuration = `0ms`;
+    //console.log("grabbing");
+    document.addEventListener("mousemove", elementDrag);
+    document.addEventListener("mouseup", closeDragElement);
+  });
+  document.querySelectorAll(".swipper-btn").forEach((item,index)=>{
+  item.addEventListener("click",(event)=>{
+    event.stopPropagation();
+    for (let i = 0; i < swipperBtns.children.length; i++) {
+        swipperBtns.children[i].classList.remove("btnactive");
+    }
+    atindex = index;
+    currentX = -(window.innerWidth-10)*index;
+    item.classList.add("btnactive");
+    swipper.style.transitionDuration = `300ms`;
+    swipper.style.transform = `translate3d(${-(window.innerWidth-10)*index}px, 0px, 0px)`;
+  });
+  });
+  document.querySelectorAll(".watchNow").forEach((item,index)=>{
+      item.addEventListener("click",(ev)=>{
+        const path = item.getAttribute("value");
+        console.log("Clicked WatchNow");
+        movie_id = index;
+        ismovie = item.dataset.type;
+        titleName = item.dataset.title;
+        posterPath = item.dataset.poster;
+        isTrend = true;
+        tmdb_id = item.dataset.id;
+        imdb_id = item.dataset.imdbid;
+        LoadPage(path,tmdb_id);
+      });
+    });
+   timeoutId = setInterval(() => {
+    if(!document.getElementById("swipper")){
+      return;
+    }
+    atindex++;
+    if(atindex >= 6){
+      atindex = 0;
+    }
+    currentX = -(window.innerWidth-10)*atindex;
+    swipper.style.transitionDuration = `600ms`;
+    swipper.style.transform = `translate3d(${currentX}px, 0px, 0px)`;
+    for (let i = 0; i < swipperBtns.children.length; i++) {
+        swipperBtns.children[i].classList.remove("btnactive");
+    }
+    
+    swipperBtns.children[atindex].classList.add("btnactive");
+    }, 15000);
+    
+}
+function elementDrag(e){
+  e = e || window.event;
+  e.preventDefault();
+  
+  const deltaX = e.clientX - startX;
+  const deltaY = e.clientY - startY;
+
+  const translateX = currentX + deltaX;
+  const translateY = currentY + deltaY;
+
+  swipper.style.transform = `translate3d(${translateX}px, 0px, 0px)`;
+  //console.log("moving "+ translateX);
+
+}
+function closeDragElement(e){
+  currentX += e.clientX - startX;
+  currentY += e.clientY - startY;
+  
+  //console.log("window innerwidth"+ -window.innerWidth*6);
+  if(currentX > 0){
+    currentX = 0;
+    swipper.style.transitionDuration = `300ms`;
+    swipper.style.transform = `translate3d(0px, 0px, 0px)`;
+  }
+  if(currentX < -(window.innerWidth-10)*5){
+    currentX = -(window.innerWidth-10)*5;
+    swipper.style.transitionDuration = `300ms`;
+    swipper.style.transform = `translate3d(${currentX}px, 0px, 0px)`;
+  }
+  if(currentX < -(window.innerWidth-10)*atindex-(window.innerWidth-10)/3 ){
+    atindex++;
+    currentX = -(window.innerWidth-10)*atindex;
+    swipper.style.transitionDuration = `300ms`;
+    swipper.style.transform = `translate3d(${currentX}px, 0px, 0px)`;
+  }else if(currentX > -(window.innerWidth-10)*atindex+(window.innerWidth-10)/3 ){
+    atindex--;
+    currentX = -(window.innerWidth-10)*atindex;
+    swipper.style.transitionDuration = `300ms`;
+    swipper.style.transform = `translate3d(${currentX}px, 0px, 0px)`;
+  }else{
+    currentX = -(window.innerWidth-10)*atindex;
+    swipper.style.transitionDuration = `300ms`;
+    swipper.style.transform = `translate3d(${currentX}px, 0px, 0px)`;
+  }
+  
+    for (let i = 0; i < swipperBtns.children.length; i++) {
+        swipperBtns.children[i].classList.remove("btnactive");
+    }
+    
+    swipperBtns.children[atindex].classList.add("btnactive");
+    
+  
+  //console.log("Index grabbing "+atindex);
+  featured.style.cursor = "grab";
+  
+  document.removeEventListener("mousemove", elementDrag);
+  document.removeEventListener("mouseup", closeDragElement);
+}
 
 function DisplayMovieTvItem(id,tv, poster,year,season,ep,title,aclass,quality,bookmark,imdb_id = 1){
   return `<div class="item-block" >
@@ -98,6 +243,39 @@ function DisplayMovieTvItem(id,tv, poster,year,season,ep,title,aclass,quality,bo
                     <span class="epid" style="text-align: right">`+ep+`</span>
                   <div>
                   <p style="width:180px;height:40px;margin: 0px;">`+title+`</p></div> </div>`;
+}
+function addGenresToFeatured(genres){
+  let ret = ` `;
+  for(let i = 0; i < genres.length;i++){
+    ret += `<span>`+genres[i].name+`</span>`;       
+  }
+  return ret;
+}
+function DisplayFeaturedItem(id , tv, poster, year, season, ep, title, aclass, quality, bookmark,desc,rating,genres,runtime, imdb_id =1){
+  return ` <div class="swiper-item" style=" background-image: url(`+poster+`); ">
+              <div class="swiper-container">
+                <div class="swiper-wrapper">
+                  <div><h1>`+title+`</h1></div>
+                  <div id="swiper-meta">
+                      <span class="type">HD</span>
+                      <span><img width="15px" height="15px" src="./images/icons8-rating-50.png" alt=""> `+rating+`</span>
+                      <span>`+year+`</span>
+                      `+(tv == "tv" ? `<span class="type">`+season+`</span><span class="epid" style="text-align: center">`+ep+`</span>` : `<span>`+runtime+` min</span>`)+`
+                      ` + addGenresToFeatured(genres)+`
+                    <div>
+                    
+                  </div>
+                  
+              </div>
+            <div>`+desc+`</div>
+            <div style="margin-top:60px;">
+              <a id="watchNow" data-title="`+title+`" data-poster="`+poster+`" data-season="`+(season.split(" ")[1])+`" data-ep="`+ep.split(" ")[1]+`" data-imdbid="`+imdb_id+`" data-id="`+id+`" data-type="`+tv+`"  class="watchNow" value="watchpage" >
+              <span>Watch Now</span></a>
+              <span id="swapperAddFav" data-type="`+tv+`"  data-id="`+id+`" data-season="`+(season.split(" ")[1])+`" data-ep="`+ep.split(" ")[1]+`" class="`+bookmark+`">Add To Favorites</span>
+            </div>
+          </div>
+  
+          `;
 }
 
 function AddToBookmarks(id,item,type,season,ep){
@@ -188,7 +366,13 @@ function LoadQualitydata() {
                   if(data3){
                     if(data3.result){
                       item.parentElement.firstElementChild.innerHTML = data3.data[0]?.quality?.split("|")[0];
+                      
                       //console.log(item.parentElement.firstElementChild.innerHTML);
+                    }else{
+                      if(item.parentElement.firstElementChild.innerHTML != "TV"){
+                        item.style.setProperty('--playicon', '"\\ef57"');
+                        item.parentElement.firstElementChild.style.backgroundColor = "#ff0000";
+                      }
                     }
                   }
                   //console.log((data3.result ?data3.data[0].quality :"not found"));
@@ -215,7 +399,7 @@ async function DisplayTrendingMovies(data){
                     data2.runtime+" min",
                     data2.title,
                     "",
-                    "N/A",//(data3.result ? data3.data[0].quality.split("|")[0] : "HD"),
+                    "SOON",//(data3.result ? data3.data[0].quality.split("|")[0] : "HD"),
                     "bookmark",
                     data2.imdb_id
                   );
@@ -261,9 +445,105 @@ async function DisplayTrendingTVShows(data) {
           AddOnClickBookmarkEvent(".bookmarktv","tv");
 }
 
-function DisplayHome(){
+async function DisplayFeatured(data) {
+  for(let i= 0; i < 6;i++){
+            url = 'https://api.themoviedb.org/3/'+(data[i].hasOwnProperty('original_name') ? "tv":"movie")+'/'+data[i].id+'?language=en-US';
+            await fetch(url,options)
+            .then(res => res.json())
+            .then(data2 => {
+              
+              if(data2){ 
+               swipper.innerHTML += DisplayFeaturedItem(
+                    data[i].id,
+                    (data[i].hasOwnProperty('original_name') ? "tv":"movie"),
+                    (data[i].backdrop_path == null? "./images/error-img.png" :'https://image.tmdb.org/t/p/original/'+data[i].backdrop_path),
+                    (data[i].hasOwnProperty('original_name') ? data2.first_air_date.split('-')[0] : data2.release_date.split('-')[0]),
+                    (data2.last_episode_to_air ? 'SS '+data2.last_episode_to_air?.season_number :"SS "+1),
+                    (data2.last_episode_to_air ?'EP '+data2.last_episode_to_air?.episode_number :"EP "+0),
+                    data[i].name,
+                    "link-tv",
+                    "TV",
+                    "swapperbokmark",
+                    data[i].overview,
+                    data2.vote_average,
+                    data2.genres,
+                    (data[i].hasOwnProperty('original_name') ? 0 :data2.runtime)
+                  );
+             
+                }
+            }).then(()=>{
+                
+                  
+                }
+            );
+          }
+          
+          AddFeaturedClickEvent();
+          document.querySelectorAll(".swapperbokmark").forEach((item,index)=>{
+            item.addEventListener("click",function(){ 
+              window.electronAPI.AddToBookmark(item.dataset.id,item.dataset.type,item.dataset.season,item.dataset.ep);
+
+              console.log("Adding removing bookmarks");
+              alerte.style.display = "block";
+              if(item.innerText == "Add To Favorites"){
+                alerte.innerText = "Added to bookmarks";
+                item.innerText = "Remove"
+                item.style.color = "var(--accentcol)";
+                item.style.border = "2px solid var(--accentcol)"
+                item.style.setProperty('--bookmark', '"\\e599"');
+              }else{
+                alerte.innerText = "Removed from bookmarks";
+                item.innerText = "Add To Favorites"
+                item.style.color = "var(--mainTextCol)";
+                item.style.border = "2px solid var(--mainTextCol)"
+                item.style.setProperty('--bookmark', '"\\e866"');
+              }
+              setTimeout(function(){
+                alerte.style.display = "none";
+              },2000);
+            });
+            for (let i = 0; i < bookmarkes?.tv_id?.length; i++) {
+              if(item.dataset.id == bookmarkes.tv_id[i].id){
+                item.innerText = 'Remove'; 
+                item.style.color = "var(--accentcol)";
+                item.style.border = "2px solid var(--accentcol)"
+                item.style.setProperty('--bookmark', '"\\e599"');
+                return;
+              }
+              
+            }
+            for (let i = 0; i < bookmarkes?.movies_id?.length; i++) {
+              if(item.dataset.id == bookmarkes.movies_id[i].id){
+                item.innerText = 'Remove'; 
+                item.style.color = "var(--accentcol)";
+                item.style.border = "2px solid var(--accentcol)"
+                item.style.setProperty('--bookmark', '"\\e599"');
+                return;
+              }
+              
+            }
+          });
+          
+}
+async function GetTrending(apiUrl){
+  let data;
+  await fetch(apiUrl,options)
+      .then(res => res.json())
+      .then(json => {
+        if (json) {
+            data = json;
+        }
+      });
+  return data;
+      
+}
+
+async function DisplayHome(){
+  clearInterval(timeoutId);
   if(!loadedColors)
     window.electronAPI.requestColors();
+  if(!loadedServer)
+    window.electronAPI.requestFavoriteServer();
   if(!bookmarkes)
     window.electronAPI.requestBookmarks();
   if(!watched)
@@ -272,30 +552,29 @@ function DisplayHome(){
     DisplayWatched();
   
   mainbody.scrollTo(0, 0)
-  apiUrl = "https://api.themoviedb.org/3/trending/movie/day?language=en-US";
-  fetch(apiUrl,options)
-      .then(res => res.json())
-      .then(data => {
-        if (data) {
-          console.log("Displaying homepage");
-          DisplayTrendingMovies(data);
-          
-          }
-      });
-      apiUrl = "https://api.themoviedb.org/3/trending/tv/day?language=en-US";
-      let dt;
+  let datamtv = [];
+  
 
-      fetch(apiUrl,options)
-      .then(res => res.json())
-      .then(data => {
-        if (data) {
-          dt = data;
-          console.log("Displaying homepage");
-          DisplayTrendingTVShows(data);
+  
+  apiUrl = "https://api.themoviedb.org/3/trending/movie/day?language=en-US";
+  let trendingMovies = await GetTrending(apiUrl);
+  apiUrl = "https://api.themoviedb.org/3/trending/tv/day?language=en-US";
+  let trendingTVShows = await GetTrending(apiUrl);
+
+  DisplayTrendingMovies(trendingMovies);
+  DisplayTrendingTVShows(trendingTVShows);
+
+  let datacop = structuredClone(trendingMovies);
+   datacop['results'].forEach((element,index) => {
+    element.name = element.title;
+    element.first_air_date = element.release_date;
+  });
+
+  datamtv = datacop['results'].concat(trendingTVShows['results']);
+  datamtv.sort((a, b)=>{ return b.popularity - a.popularity});
+  DisplayFeatured(datamtv);
           
-          }
-      })
       
-      DisplayLatestUpload();
-      GetAppVersion();
+  DisplayLatestUpload();
+  GetAppVersion();
 }

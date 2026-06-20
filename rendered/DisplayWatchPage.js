@@ -21,6 +21,33 @@ function SetQuality(){
       }
     });
 }
+function AddFavoriteServerMouseEvents(){
+  document.querySelectorAll(".fav").forEach((item,index)=>{
+    if(item.nextElementSibling.innerHTML == favoriteServer){
+        item.innerHTML = "bookmark_heart";
+      }
+    item.addEventListener("mouseover",function(){
+      if(item.nextElementSibling.innerHTML != favoriteServer){
+        item.innerHTML = "heart_plus";
+      }
+    });
+    item.addEventListener("mouseleave",function(){
+      if(item.nextElementSibling.innerHTML != favoriteServer)
+      item.innerHTML = "favorite";
+    });
+    item.addEventListener("click",(event)=>{
+      item.innerHTML = "bookmark_heart";
+      favoriteServer = item.nextElementSibling.innerHTML;
+      window.electronAPI.AddFavoriteserver(favoriteServer);
+      event.stopPropagation();
+      document.querySelectorAll(".fav").forEach((it,index)=>{
+        if(it.nextElementSibling.innerHTML != favoriteServer){
+          it.innerHTML = "favorite";
+        }
+      });
+    });
+  });
+}
 function DisplayData(emburl){
         mainbody.scrollTo(0, 0);
         const f = document.getElementById("frame");
@@ -60,7 +87,7 @@ function DisplayData(emburl){
                         f.style.display = "block";
                         dropdown.style.display = "none";
                         play.style.display = "none";
-                        ep = 1;
+                        ep = "1";
                         DisplayEpisodes(json.id,json.number_of_seasons);
                         OnWatch(tmdb_id,ismovie,titleName,season,ep,posterPath);
                         SelectedServer(item.dataset.embed,selectedServer,season,ep);
@@ -98,12 +125,15 @@ function DisplayData(emburl){
                   selectedServer = item.dataset.embedUrl;
                   play.style.display = "none";
                   f.style.display = "block";
-                  OnWatch(tmdb_id,ismovie,titleName,season,ep,posterPath);
+                  
+                  OnWatch(tmdb_id,ismovie,titleName,season,String(ep),posterPath);
                   SelectedServer(item.dataset.embed,item.dataset.embedUrl,season,ep);
-
+                  if(!document.getElementsByClassName("eplink")[ep-1].innerHTML.includes("<span")){
+                    document.getElementsByClassName("eplink")[ep-1].insertAdjacentHTML("afterbegin",`<span class='ep-check material-symbols-outlined'>check</span>`);
+                  }
                   });
                 });
-                
+                AddFavoriteServerMouseEvents();
               })
               .catch(err => console.error(err));
           //f.src = emburl;//data['result'][0]['embed_url'];
@@ -117,12 +147,20 @@ function DisplayEpisodes(id,number_of_seasons){
     .then(json2 =>{ 
       //console.log(json2);
       episodelist.innerHTML = '';
+      let tvobj = null;
+      for(let i = 0; i < watched.length;i++){
+        if(watched[i].id == id && watched[i].type == "tv"){
+          tvobj = watched[i];
+          
+          break;
+        }
+      }
       for (let index = 0; index < json2["episodes"].length; index++) {
-        
+          //if(tvobj != null  && tvobj.hasOwnProperty("watched") && tvobj["watched"].hasOwnProperty(season) && tvobj["watched"][String(season)].includes(String(index+1)) ){  console.log(tvobj["watched"][String(season)])}
           const date = new Date(json2.episodes[index].air_date); // Or any other Date object
           const monthName = date.toLocaleString('default', { month: 'long' });  
           episodelist.innerHTML += ` <li> 
-                                      <a data-episode="`+(index+1)+`" data-embed="`+id+`" class="eplink `+(index+1 == ep ? "epactive": "")+`"> <span>Ep `+(index+1)+` - `+json2["episodes"][index].name+` - `+monthName+` `+date.getDate()+`, `+date.getFullYear()+`</span> </a> 
+                                      <a data-episode="`+(index+1)+`" data-embed="`+id+`" style="display:flex;" class="eplink `+(index+1 == ep ? "epactive": "")+`">`+(tvobj != null && tvobj.hasOwnProperty("watched") && tvobj["watched"].hasOwnProperty(season) && tvobj["watched"][String(season)].includes(String(index+1)) ? "<span class='ep-check material-symbols-outlined'>check</span>" : "")+` <div class="episode-number">Ep `+(index+1)+` </div> <div class="episode-meta"><div class="episode-name">`+json2["episodes"][index].name+` </div><div> `+monthName+` `+date.getDate()+`, `+date.getFullYear()+`</div></div> </a> 
                                     </li> `;
         
       }
@@ -132,11 +170,14 @@ function DisplayEpisodes(id,number_of_seasons){
     item.addEventListener("click",function(){
         var current = document.getElementsByClassName("epactive");        
         current[0].className = "eplink ";
-
+        if(!item.innerHTML.includes("<span")){
+          item.insertAdjacentHTML("afterbegin",`<span class='ep-check material-symbols-outlined'>check</span>`);
+        }
         item.className = "eplink epactive";
         frame.style.display = "block";
         play.style.display = "none";
         ep = item.dataset.episode;
+
         OnWatch(tmdb_id,ismovie,titleName,season,ep,posterPath);
         console.log("episode id: "+item.dataset.embed+" ep: "+item.dataset.episode);
         SelectedServer(item.dataset.embed,selectedServer,season,ep);
@@ -148,32 +189,54 @@ function DisplayEpisodes(id,number_of_seasons){
 
 function SelectedServer(embedId, server, season, episode){
   console.log("data: "+server+" id:"+embedId);
-  if(server== "2embed"){
+  if(server== "2Embed"){
     if(ismovie == "movie")
-      frame.src = "https://www.2embed.cc/embed/"+embedId;
+      frame.src = "https://www.2embed.skin/embed/"+embedId;
     else
-      frame.src = "https://www.2embed.cc/embedtv/"+embedId+"&s="+season+"&e="+episode;
-  }else if(server == "vidsrc.xyz"){
+      frame.src = "https://www.2embed.skin/embedtv/"+embedId+"&s="+season+"&e="+episode;
+  }else if(server == "VidSrc"){
     if(ismovie == "movie")
-      frame.src = "https://vidsrc.xyz/embed/movie/"+embedId;
+      frame.src = "https://vsembed.su/embed/movie/"+embedId;
     else
-      frame.src = "https://vidsrc.xyz/embed/tv/"+embedId+"/"+season+"-"+episode;
-  }else if(server == "videasy"){
+      frame.src = "https://vsembed.su/embed/tv/"+embedId+"/"+season+"-"+episode;
+  }else if(server == "VidEasy"){
     if(ismovie == "movie")
       frame.src = "https://player.videasy.net/movie/"+embedId+"?color="+maincol.split("#")[1];
     else
       frame.src = "https://player.videasy.net/tv/"+embedId+"/"+season+"/"+episode+"?color="+maincol.split("#")[1];
-  }else if(server == "vidpro"){
+  }else if(server == "VidPro"){
     if(ismovie == "movie"){
       frame.src = "https://vidlink.pro/movie/"+embedId+"?primaryColor="+maincol.split("#")[1]+"&secondaryColor="+backcol.split("#")[1]+"&iconColor="+maincol.split("#")[1];
     }else{
       frame.src = "https://vidlink.pro/tv/"+embedId+"/"+season+"/"+episode+"?primaryColor="+maincol.split("#")[1]+"&secondaryColor="+backcol.split("#")[1]+"&iconColor="+maincol.split("#")[1];
     }
-  }else if(server == "mov"){ 
+  }else if(server == "Mov"){ 
     if(ismovie ==  "movie"){
-      frame.src = "https://moviesapi.club/movie/"+embedId;
+      frame.src = "https://moviesapi.to/movie/"+embedId;
     }else{
-      frame.src = "https://moviesapi.club/tv/"+embedId+"-"+season+"-"+episode;
+      frame.src = "https://moviesapi.to/tv/"+embedId+"-"+season+"-"+episode;
+    }
+  }else if(server == "VidKing"){
+    if(ismovie == "movie"){
+      frame.src = "https://www.vidking.net/embed/movie/"+embedId+"?color="+maincol.split("#")[1];
+    }
+    else{
+      frame.src = "https://www.vidking.net/embed/tv/"+embedId+"/"+season+"/"+episode+"?color="+maincol.split("#")[1];
+    }
+  }else if(server == "VidRock"){
+    if(ismovie == "movie"){
+      frame.src = "https://vidrock.net/embed/movie/"+embedId+"?theme="+maincol.split("#")[1];
+    }
+    else{
+      frame.src = "https://vidrock.net/embed/tv/"+embedId+"/"+season+"/"+episode+"?theme="+maincol.split("#")[1];
+    }
+  }
+  else if(server == "MoviesNet"){
+    if(ismovie == "movie"){
+      frame.src = "https://111movies.net/movie/"+embedId;
+    }
+    else{
+      frame.src = "https://111movies.net/tv/"+embedId+"/"+season+"/"+episode;
     }
   }
 }

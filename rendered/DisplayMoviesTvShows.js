@@ -54,15 +54,39 @@ function AddPagination(mv){
 }
 
 function DisplayMoviesGrid(){
-  apiUrl="https://moviesapi.to/api/discover/movie?direction=desc&page="+page;
-  fetchAndParseJson(apiUrl)
+  sources.querySelectorAll('.source').forEach((item,index)=>{
+    if (tvlistener) {
+      return;
+    }
+    if(index == 1)
+    tvlistener = true;
+
+    item.addEventListener("click",function(){
+      
+      page = 1;
+      var current = document.getElementsByClassName("active");
+      current[0].className = current[0].className.replace(" active", "");
+      item.className = "source active";
+      container.innerHTML = `<div id="loader" class="loader"></div>`;
+      tvsource = item.dataset.source;
+      
+      DisplayMoviesGrid();
+    });
+  
+  });
+  if(tvsource == "source1"){
+    latesturl = "https://moviesapi.to/api/discover/movie?direction=desc&page="+page;
+  }else{
+    latesturl = "https://vidsrc-embed.ru/movies/latest/page-"+page+".json";
+  }
+  fetchAndParseJson(latesturl)
       .then(data => {
         if (data) {
             
-            DisplayGrid(data['data'],"movie");
+            DisplayGrid(data.hasOwnProperty("data") ? data['data'] : data["result"],"movie");
             ismovie = "movie";
             vidsrc = "movies";
-            maxpage = data.last_page;
+            maxpage = (data.last_page ? data.last_page : data.pages);
             apiUrl="https://vidsrc.xyz/"+vidsrc+"/latest/page-1.json";
             AddPagination("movie");
             
@@ -93,7 +117,7 @@ function DisplayTvGrid(){
   if(tvsource == "source1"){
     latesturl = "https://moviesapi.to/api/discover/tv?direction=desc&page="+page;
   }else{
-    latesturl = "https://vidsrc.xyz/tvshows/latest/page-"+page+".json";
+    latesturl = "https://vidsrc-embed.ru/tvshows/latest/page-"+page+".json";
   }
   
   fetchAndParseJson(latesturl)

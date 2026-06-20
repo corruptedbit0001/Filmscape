@@ -25,10 +25,16 @@
                     <span class="search-icon material-symbols-outlined" >search</span>
                     <input id="search" class="search-input" type="" placeholder="Search">
                 </div>
-                
+                <div class="search-output" id="searchoutput"></div>
             </form>
             <div class="topbar-btns">
-                <a id="notifications" class="menu-item">
+                <a id="update" class="menu-item" title="Updates">
+                    <span class="material-symbols-outlined">
+                    update <span id="update_notif"></span>
+                    </span>
+                </a>
+                <a id="notifications" class="menu-item" title="Notifications">
+                    
                     <span class="material-symbols-outlined">
                     notifications <span id="notif_num">1</span>
                     </span>
@@ -66,6 +72,11 @@
         </div>
         <div id="notifications_container" ><a id="clear_all_notif">clear all</a>
             <h4>New Episodes</h4>
+        </div>
+        <div id="updates_container" > 
+            <h2 id="updateInfo">Checking for updates...</h2> <div id="downloadupdate">Download</div> 
+            <div id="updateprogresscontainer"><div id="updateprogress"></div> <div id="update-meta"><span id="trensferspeed">0kb/s</span><span id="percent">0%</span> <span id="totalsize">0kb</span></div> </div>
+            <div id="restartupdate">Restart to update</div>
         </div>
         <div id="alerte"></div>
         <div id="tooltip" >

@@ -6,6 +6,7 @@ let maxep = 0;
 let expanded = false;
 let watched_pag = 1;
 let clear_watched_open = false;
+let update_open = false;
 
 let maincol = "#417564";
 let maintextcol = "#e3e3e3";
@@ -23,11 +24,14 @@ window.electronAPI.onUpdateCountries((value) => {
 });
 window.electronAPI.requestCountries();
 window.electronAPI.onUpdateColors((value) => {
+  if(!value.hasOwnProperty('colors')){
+    return;
+  }
   loadedColors = true;
-  maincol = value[0].maincol;
-  maintextcol = value[0].maintextcol;
-  sectextcol = value[0].sectextcol;
-  backcol = value[0].backcol;
+  maincol = value.colors.maincol;
+  maintextcol = value.colors.maintextcol;
+  sectextcol = value.colors.sectextcol;
+  backcol = value.colors.backcol;
   //console.log(value[0]);
   main_undo.style.display = colorPicker.value != maincol ? "inline-block":"none";
   colorPicker.value = maincol;
@@ -43,6 +47,14 @@ window.electronAPI.onUpdateColors((value) => {
   document.documentElement.style.setProperty('--backgroundCol', backcol);
  
 });
+window.electronAPI.onUpdateFavoriteServer((value) => {
+  if(!value.hasOwnProperty('favoriteServer')){
+    return;
+  }
+  favoriteServer = value.favoriteServer;
+  selectedServer = favoriteServer;
+  loadedServer = true;
+});
 settings.addEventListener("click",()=>{
   if(!expanded){
     expanded = true;
@@ -51,6 +63,31 @@ settings.addEventListener("click",()=>{
     expanded = false;
     settings_conteiner.style.width = "0";
   }
+});
+update.addEventListener("click",()=>{
+    if(!update_open){
+        updates_container.style.height = "280px";
+        updates_container.style.padding = "5px";
+        updates_container.style.border = "2px solid var(--accentcol)";
+        notif_open = false;
+        notifications_container.style.height = "0px";
+        notifications_container.style.padding = "0px";
+        notifications_container.style.border = "0px";
+
+        update_open = true;
+        notif_num.style.display = "none";
+        if(bookmarkes){
+            bookmarkes.opened_notif = true;
+            bookmarkes.notif_num = 0;
+        }
+        
+    }else{
+        updates_container.style.height = "0px";
+        updates_container.style.padding = "0px";
+        updates_container.style.border = "0px";
+        update_open = false;
+    }
+    
 });
 
 colorPicker.addEventListener("input", (event)=>{
@@ -116,8 +153,8 @@ function DisplayWatchedItem(id,tv, poster,year,season,ep,title,aclass,quality,bo
                   <div class="quality">`+(tv == "tv" ? "TV Series":"Movie")+`</div> 
                   `+(tv == "tv" ? '<div class="atepisode">'+season+''+ep+'</div> ' : "")+`                 
                   <a data-season="`+(season.split(" ")[1])+`" data-ep="`+ep.split(" ")[1]+`" data-title="`+title+`" data-poster="`+poster+`" data-imdbid="`+imdb_id+`" data-id="`+id+`" data-type="`+tv+`"  class="`+aclass+`" value="watchpage" >
-                  <div width="190px" height="150px" value="watchpage" 
-                  style="width:190px;height:120px;background:url(`+poster+`);background-position:center 25%;background-size: cover;border-radius:7px;cursor:pointer;"></div>
+                  <div value="watchpage" 
+                  style="background:url(`+poster+`);background-position:center 25%;background-size: cover;border-radius:7px;cursor:pointer;"></div>
                   </a>
                   <span data-type="`+tv+`" data-id="`+id+`" class="`+bookmark+` material-symbols-outlined">delete</span>
                    <div style="width:190px;height:40px;">
@@ -265,14 +302,16 @@ function NextPrevEpControls(type,seasons,maxseason,id){
 
     }
     SelectedServer(tmdb_id,selectedServer,season,ep);
-    OnWatch(tmdb_id,ismovie,titleName,season,ep,posterPath);
+    OnWatch(tmdb_id,ismovie,titleName,season,String(ep),posterPath);
 
     frame.style.display = "block";
     play.style.display = "none";
     var current = document.getElementsByClassName("epactive");        
     current[0].className = "eplink ";
     document.getElementsByClassName("eplink")[ep-1].className = "eplink epactive";
-
+    if(!document.getElementsByClassName("eplink")[ep-1].innerHTML.includes("<span")){
+      document.getElementsByClassName("eplink")[ep-1].insertAdjacentHTML("afterbegin",`<span class='ep-check material-symbols-outlined'>check</span>`);
+    }
     //console.log("S: "+season+" EP: "+ep);
   });
 
@@ -293,15 +332,16 @@ function NextPrevEpControls(type,seasons,maxseason,id){
       
     }
     SelectedServer(tmdb_id,selectedServer,season,ep);
-    OnWatch(tmdb_id,ismovie,titleName,season,ep,posterPath);
+    OnWatch(tmdb_id,ismovie,titleName,season,String(ep),posterPath);
 
     frame.style.display = "block";
     play.style.display = "none";
     var current = document.getElementsByClassName("epactive");        
     current[0].className = "eplink ";
     document.getElementsByClassName("eplink")[ep-1].className = "eplink epactive";
-
-    
+    if(!document.getElementsByClassName("eplink")[ep-1].innerHTML.includes("<span")){
+      document.getElementsByClassName("eplink")[ep-1].insertAdjacentHTML("afterbegin",`<span class='ep-check material-symbols-outlined'>check</span>`);
+    }
     
   });
 }

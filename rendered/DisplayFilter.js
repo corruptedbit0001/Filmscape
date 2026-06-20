@@ -71,7 +71,7 @@ async function FetchDiscoverData(filterurl){
 async function ShowFilterSearch(){
     let today = new Date();
     let filterurl = 'https://api.themoviedb.org/3/discover/'+type_selected+'?include_adult=false&'+(type_selected =="movie" ?  'include_video=false' : 'include_null_first_air_dates=false')+'&language=en-US&page='+page+'&sort_by='+(type_selected == "movie" ? sort_display[sort_by_selected].data : sort_display_tv[sort_by_selected].data);
-    filterurl += '&'+(type_selected == "movie"? 'primary_release_date' : 'first_air_date' )+'.lte='+today.getFullYear()+'-'+(today.getMonth()+1)+'-'+today.getDate();
+    
     if(genres_selected && genres_selected.length > 0){
         filterurl += '&with_genres='
         for (let i = 0; i < genres_selected.length; i++) {
@@ -88,10 +88,12 @@ async function ShowFilterSearch(){
         if(years_selected.length > 1){
             let largers_year = Math.max(...years_selected);
             let lowest_year = Math.min(...years_selected);
-            filterurl += '&'+(type_selected == "movie"? 'primary_release_date' : 'first_air_date' )+'.gte='+lowest_year+'-01-01&'+(type_selected == "movie"? 'primary_release_date' : 'first_air_date' )+'.lte='+largers_year+'-12-31';
+            filterurl += '&'+(type_selected == "movie"? 'primary_release_date' : 'first_air_date' )+'.gte='+lowest_year+'-01-01&'+(type_selected == "movie"? 'primary_release_date' : 'first_air_date' )+'.lte='+largers_year+(largers_year == today.getFullYear()? '-'+(today.getMonth()+1)+'-'+today.getDate() : '-12-31');
         }else{
-            filterurl += '&'+(type_selected == "movie"? 'primary_release_date' : 'first_air_date' )+'.gte='+years_selected[0]+'-01-01&'+(type_selected == "movie"? 'primary_release_date' : 'first_air_date' )+'.lte='+years_selected[0]+'-12-31';
+            filterurl += '&'+(type_selected == "movie"? 'primary_release_date' : 'first_air_date' )+'.gte='+years_selected[0]+'-01-01&'+(type_selected == "movie"? 'primary_release_date' : 'first_air_date' )+'.lte='+years_selected[0]+(years_selected[0] == today.getFullYear()? '-'+(today.getMonth()+1)+'-'+today.getDate() : '-12-31');
         }
+    }else{
+        filterurl += '&'+(type_selected == "movie"? 'primary_release_date' : 'first_air_date' )+'.lte='+today.getFullYear()+'-'+(today.getMonth()+1)+'-'+today.getDate();
     }
     if(ratings_selected && ratings_selected.length > 0){
         filterurl += '&certification_country=US&'
@@ -230,7 +232,7 @@ async function AddFilterEvents(){
                     if(genres_selected[i] == genres.genres[index].id)
                         genres_selected.splice(i,1);
                 }
-                filter_genre.children[0].innerText =  (genres_selected.length > 1 ? genres_selected.length+" selected" : genres_selected.length == 0 ? "Genre" : item.innerText);
+                filter_genre.children[0].innerText =  (genres_selected.length > 1 ? genres_selected.length+" selected" : genres_selected.length == 0 ? "Genre" : genres_selected[0]);
             }else{
                 item.classList.add('active_filter');
                 
@@ -249,7 +251,7 @@ async function AddFilterEvents(){
                     if(countries_selected[i] == countries[index].iso_3166_1)
                         countries_selected.splice(i,1);
                 }
-                filter_country.children[0].innerText =  (countries_selected.length > 1 ? countries_selected.length+" selected" : countries_selected.length == 0 ? "Genre" : item.innerText);
+                filter_country.children[0].innerText =  (countries_selected.length > 1 ? countries_selected.length+" selected" : countries_selected.length == 0 ? "Genre" : countries_selected[0]);
             }else{
                 item.classList.add('active_filter');
                 
@@ -268,7 +270,7 @@ async function AddFilterEvents(){
                     if(years_selected[i] == item.innerHTML)
                         years_selected.splice(i,1);
                 }
-                filter_year.children[0].innerText =  (years_selected.length > 1 ? years_selected.length+" selected" : years_selected.length == 0 ? "Genre" : item.innerText);
+                filter_year.children[0].innerText =  (years_selected.length > 1 ? years_selected.length+" selected" : years_selected.length == 0 ? "Year" : years_selected[0]);
             }else{
                 item.classList.add('active_filter');
                 
@@ -287,7 +289,7 @@ async function AddFilterEvents(){
                     if(ratings_selected[i].rating == item.innerHTML)
                         ratings_selected.splice(i,1);
                 }
-                filter_rating.children[0].innerText =  (ratings_selected.length > 1 ? ratings_selected.length+" selected" : ratings_selected.length == 0 ? "Genre" : item.innerText);
+                filter_rating.children[0].innerText =  (ratings_selected.length > 1 ? ratings_selected.length+" selected" : ratings_selected.length == 0 ? "Genre" : ratings_selected[0]);
             }else{
                 item.classList.add('active_filter');
                 
