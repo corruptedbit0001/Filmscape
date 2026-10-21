@@ -188,7 +188,9 @@ async function DisplaySearchPreview(){
 
   searchoutput.innerHTML = "";
   for(let i= 0; i < 6;i++){
-              
+    if(data.length <= i){
+      break;
+    }            
     searchoutput.innerHTML += DisplaySearchPreviewItems(
       data[i].id,
       (data[i].hasOwnProperty('original_name') ? "tv":"movie"),

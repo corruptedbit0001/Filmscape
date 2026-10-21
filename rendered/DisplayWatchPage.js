@@ -8,6 +8,12 @@ function SetActiveServer(){
       
     }
   });
+  var current = document.getElementsByClassName("active");
+  if(current.length == 0){
+    document.getElementsByClassName("server")[0].className = "server active";
+    selectedServer = "Vidy";
+    favoriteServer = "Vidy";
+  }
 }
 function SetQuality(){
   const url2 = "https://moviesapi.to/api/discover/movie?direction=desc&page=1&imdb_id="+imdb_id;
@@ -140,6 +146,39 @@ function DisplayData(emburl){
  
 }
 
+async function ShowEpisode(index, id, ep, tvobj, json2, date, monthName) {
+  await new Promise(resolve => setTimeout(resolve, 30));
+  return episodelist.innerHTML += ` <li> 
+              <a data-episode="`+(index+1)+`" data-embed="`+id+`" style="display:flex;" class="eplink `+(index+1 == ep ? "epactive": "")+`">`+(tvobj != null && tvobj.hasOwnProperty("watched") && tvobj["watched"].hasOwnProperty(season) && tvobj["watched"][String(season)].includes(String(index+1)) ? "<span class='ep-check material-symbols-outlined'>check</span>" : "")+` <div class="episode-number">Ep `+(index+1)+` </div> <div class="episode-meta"><div class="episode-name">`+json2["episodes"][index].name+` </div><div> `+monthName+` `+date.getDate()+`, `+date.getFullYear()+`</div></div> </a> 
+            </li> `;
+}
+async function GetEp(id, episode, tvobj, json2) {
+  for (let index = 0; index < json2["episodes"].length; index++) {
+          //if(tvobj != null  && tvobj.hasOwnProperty("watched") && tvobj["watched"].hasOwnProperty(season) && tvobj["watched"][String(season)].includes(String(index+1)) ){  console.log(tvobj["watched"][String(season)])}
+          const date = new Date(json2.episodes[index].air_date); // Or any other Date object
+          const monthName = date.toLocaleString('default', { month: 'long' });  
+          await    ShowEpisode(index, id, episode, tvobj, json2, date, monthName);
+        
+      }
+      document.querySelectorAll(".eplink").forEach((item)=>{
+        item.addEventListener("click",function(){
+            var current = document.getElementsByClassName("epactive");        
+            current[0].className = "eplink ";
+            if(!item.innerHTML.includes("<span")){
+              item.insertAdjacentHTML("afterbegin",`<span class='ep-check material-symbols-outlined'>check</span>`);
+            }
+            item.className = "eplink epactive";
+            frame.style.display = "block";
+            play.style.display = "none";
+            ep = item.dataset.episode;
+
+            OnWatch(tmdb_id,ismovie,titleName,season,ep,posterPath);
+            console.log("episode id: "+item.dataset.embed+" ep: "+item.dataset.episode);
+            SelectedServer(item.dataset.embed,selectedServer,season,ep);
+
+          });
+        });
+}
 function DisplayEpisodes(id,number_of_seasons){
   const url2 = 'https://api.themoviedb.org/3/tv/'+tmdb_id+'/season/'+season+'?language=en-US';
     fetch(url2, options)
@@ -148,42 +187,19 @@ function DisplayEpisodes(id,number_of_seasons){
       //console.log(json2);
       episodelist.innerHTML = '';
       let tvobj = null;
-      for(let i = 0; i < watched.length;i++){
-        if(watched[i].id == id && watched[i].type == "tv"){
-          tvobj = watched[i];
-          
-          break;
+      if(watched != null){
+        for(let i = 0; i < watched.length;i++){
+          if(watched[i].id == id && watched[i].type == "tv"){
+            tvobj = watched[i];
+            
+            break;
+          }
         }
       }
-      for (let index = 0; index < json2["episodes"].length; index++) {
-          //if(tvobj != null  && tvobj.hasOwnProperty("watched") && tvobj["watched"].hasOwnProperty(season) && tvobj["watched"][String(season)].includes(String(index+1)) ){  console.log(tvobj["watched"][String(season)])}
-          const date = new Date(json2.episodes[index].air_date); // Or any other Date object
-          const monthName = date.toLocaleString('default', { month: 'long' });  
-          episodelist.innerHTML += ` <li> 
-                                      <a data-episode="`+(index+1)+`" data-embed="`+id+`" style="display:flex;" class="eplink `+(index+1 == ep ? "epactive": "")+`">`+(tvobj != null && tvobj.hasOwnProperty("watched") && tvobj["watched"].hasOwnProperty(season) && tvobj["watched"][String(season)].includes(String(index+1)) ? "<span class='ep-check material-symbols-outlined'>check</span>" : "")+` <div class="episode-number">Ep `+(index+1)+` </div> <div class="episode-meta"><div class="episode-name">`+json2["episodes"][index].name+` </div><div> `+monthName+` `+date.getDate()+`, `+date.getFullYear()+`</div></div> </a> 
-                                    </li> `;
-        
-      }
+      GetEp(id, ep, tvobj, json2);
       NextPrevEpControls(ismovie,data.seasons,number_of_seasons,id);
   }).then(()=>{
-    document.querySelectorAll(".eplink").forEach((item)=>{
-    item.addEventListener("click",function(){
-        var current = document.getElementsByClassName("epactive");        
-        current[0].className = "eplink ";
-        if(!item.innerHTML.includes("<span")){
-          item.insertAdjacentHTML("afterbegin",`<span class='ep-check material-symbols-outlined'>check</span>`);
-        }
-        item.className = "eplink epactive";
-        frame.style.display = "block";
-        play.style.display = "none";
-        ep = item.dataset.episode;
-
-        OnWatch(tmdb_id,ismovie,titleName,season,ep,posterPath);
-        console.log("episode id: "+item.dataset.embed+" ep: "+item.dataset.episode);
-        SelectedServer(item.dataset.embed,selectedServer,season,ep);
-
-      });
-    });
+   
   });
 }
 
@@ -199,16 +215,16 @@ function SelectedServer(embedId, server, season, episode){
       frame.src = "https://vsembed.su/embed/movie/"+embedId;
     else
       frame.src = "https://vsembed.su/embed/tv/"+embedId+"/"+season+"-"+episode;
-  }else if(server == "VidEasy"){
+  }else if(server == "Vidy"){
     if(ismovie == "movie")
-      frame.src = "https://player.videasy.net/movie/"+embedId+"?color="+maincol.split("#")[1];
+      frame.src = "https://www.vidy.st/movie/"+embedId+"?color="+maincol.split("#")[1];
     else
-      frame.src = "https://player.videasy.net/tv/"+embedId+"/"+season+"/"+episode+"?color="+maincol.split("#")[1];
-  }else if(server == "VidPro"){
+      frame.src = "https://www.vidy.st/tv/"+embedId+"/"+season+"/"+episode+"?color="+maincol.split("#")[1];
+  }else if(server == "CineSrc"){
     if(ismovie == "movie"){
-      frame.src = "https://vidlink.pro/movie/"+embedId+"?primaryColor="+maincol.split("#")[1]+"&secondaryColor="+backcol.split("#")[1]+"&iconColor="+maincol.split("#")[1];
+      frame.src = "https://cinesrc.st/embed/movie/"+embedId+"?color=%23"+maincol.split("#")[1];
     }else{
-      frame.src = "https://vidlink.pro/tv/"+embedId+"/"+season+"/"+episode+"?primaryColor="+maincol.split("#")[1]+"&secondaryColor="+backcol.split("#")[1]+"&iconColor="+maincol.split("#")[1];
+      frame.src = "https://cinesrc.st/embed/tv/"+embedId+"?s="+season+"&e="+episode+"&color=%23"+maincol.split("#")[1];
     }
   }else if(server == "Mov"){ 
     if(ismovie ==  "movie"){
@@ -216,12 +232,12 @@ function SelectedServer(embedId, server, season, episode){
     }else{
       frame.src = "https://moviesapi.to/tv/"+embedId+"-"+season+"-"+episode;
     }
-  }else if(server == "VidKing"){
+  }else if(server == "AirFlix"){
     if(ismovie == "movie"){
-      frame.src = "https://www.vidking.net/embed/movie/"+embedId+"?color="+maincol.split("#")[1];
+      frame.src = "https://airflix1.com/embed/movie/"+embedId+"?color="+maincol.split("#")[1];
     }
     else{
-      frame.src = "https://www.vidking.net/embed/tv/"+embedId+"/"+season+"/"+episode+"?color="+maincol.split("#")[1];
+      frame.src = "https://airflix1.com/embed/tv/"+embedId+"/"+season+"/"+episode+"?color="+maincol.split("#")[1];
     }
   }else if(server == "VidRock"){
     if(ismovie == "movie"){

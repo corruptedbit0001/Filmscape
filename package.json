@@ -2,7 +2,7 @@
   "type": "module",
   "name": "filmscape",
   "productName": "FilmScape",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "app to watch web movies",
   "main": "main.js",
   "scripts": {

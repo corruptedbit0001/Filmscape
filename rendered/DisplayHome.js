@@ -398,7 +398,7 @@ async function DisplayTrendingMovies(data){
                     "Movie",
                     data2.runtime+" min",
                     data2.title,
-                    "",
+                    "link-mov",
                     "SOON",//(data3.result ? data3.data[0].quality.split("|")[0] : "HD"),
                     "bookmark",
                     data2.imdb_id
@@ -408,7 +408,7 @@ async function DisplayTrendingMovies(data){
               }
             })
           }
-          AddOnClickEvent(".link-item");
+          AddOnClickEvent(".link-mov");
           AddOnClickBookmarkEvent(".bookmark","movie")
           LoadQualitydata();
 }

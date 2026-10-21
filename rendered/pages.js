@@ -10,8 +10,8 @@ let ep = 1;
 let season = 1;
 let titleName = "";
 let posterPath = "";
-let selectedServer = "VidEasy";
-let favoriteServer = "VidEasy";
+let selectedServer = "Vidy";
+let favoriteServer = "Vidy";
 let history = ["homepage"];
 let currenth = 0;
 let data;
@@ -120,7 +120,7 @@ function LoadPage($path,emburl,fromh = false){
         play.addEventListener("click",function(){
           this.style.display = "none";
           frame.style.display = "block";
-          OnWatch(tmdb_id,ismovie,titleName,season,ep,posterPath);
+          OnWatch(tmdb_id,ismovie,titleName,season,String(ep),posterPath);
           SelectedServer(tmdb_id,selectedServer,season,ep);
           if(!document.getElementsByClassName("eplink")[ep-1].innerHTML.includes("<span")){
             document.getElementsByClassName("eplink")[ep-1].insertAdjacentHTML("afterbegin",`<span class='ep-check material-symbols-outlined'>check</span>`);
